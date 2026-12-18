@@ -101,7 +101,10 @@ export function AdminGate({ children }: { children: ReactNode }) {
   return (
     <div className="layout">
       <aside className="sidebar">
-        <div className="brand">Pillow Thief</div>
+        <div className="brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-on-dark.svg" alt="Pillow Thief" width={158} height={37} />
+        </div>
         {NAV.map((item) => (
           <Link key={item.href} href={item.href}>
             {item.label}

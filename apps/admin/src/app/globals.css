@@ -21,7 +21,13 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* Warm cream→blush wash under a faint tiled pillow watermark (the mark's
+     own geometry, inlined as a data URI so it can carry its own opacity). */
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3E%3Cpath%20fill='%23E96B96'%20fill-opacity='0.055'%20d='M%2078%2064%20Q%20256%20116%20434%2064%20A%2016%2016%200%200%201%20448%2080%20Q%20396%20256%20448%20432%20A%2016%2016%200%200%201%20432%20448%20Q%20256%20396%2078%20448%20A%2016%2016%200%200%201%2064%20432%20Q%20116%20256%2064%2080%20A%2016%2016%200%200%201%2078%2064%20Z'/%3E%3Crect%20x='88'%20y='154'%20width='336'%20height='88'%20rx='44'%20fill='%23211B1B'%20fill-opacity='0.05'/%3E%3C/svg%3E")
+      0 0 / 300px 300px repeat,
+    linear-gradient(160deg, #fff1e8 0%, #faedf3 48%, #f6deea 100%);
+  background-attachment: fixed, fixed;
   color: var(--charcoal);
   font-family: 'Nunito Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   font-size: 15px;
@@ -90,7 +96,36 @@ label { display: block; font-weight: 700; font-size: 13px; margin: 12px 0 4px; }
   width: 230px; flex-shrink: 0; background: var(--brown); color: var(--cream);
   padding: 24px 16px; display: flex; flex-direction: column; gap: 4px;
 }
-.sidebar .brand { font-size: 20px; font-weight: 800; color: var(--blush); margin-bottom: 20px; padding: 0 8px; }
+.sidebar .brand { margin-bottom: 20px; padding: 0 8px; }
+.sidebar .brand img { display: block; width: 158px; height: auto; }
+
+/* ---------------------------------------------------------------------
+   Brand atmosphere — auth screens: stronger wash + stitched pillowcase
+   seams down both edges, and a dashed stitch outline for the sign-in card.
+   --------------------------------------------------------------------- */
+.auth-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3E%3Cpath%20fill='%23E96B96'%20fill-opacity='0.09'%20d='M%2078%2064%20Q%20256%20116%20434%2064%20A%2016%2016%200%200%201%20448%2080%20Q%20396%20256%20448%20432%20A%2016%2016%200%200%201%20432%20448%20Q%20256%20396%2078%20448%20A%2016%2016%200%200%201%2064%20432%20Q%20116%20256%2064%2080%20A%2016%2016%200%200%201%2078%2064%20Z'/%3E%3Crect%20x='88'%20y='154'%20width='336'%20height='88'%20rx='44'%20fill='%23211B1B'%20fill-opacity='0.075'/%3E%3C/svg%3E")
+      0 0 / 240px 240px repeat,
+    linear-gradient(150deg, #fff1e8 0%, #fbe4ee 55%, #f6cede 100%);
+}
+.auth-shell::before,
+.auth-shell::after {
+  content: '';
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  border-left: 2px dashed rgba(233, 107, 150, 0.35);
+}
+.auth-shell::before { left: 24px; }
+.auth-shell::after { right: 24px; }
+.stitched { outline: 2px dashed rgba(233, 107, 150, 0.45); outline-offset: 7px; }
+.auth-logo { display: block; width: 230px; max-width: 70%; height: auto; margin: 0 auto 12px; }
 .sidebar a { color: var(--cream); padding: 9px 12px; border-radius: 8px; font-weight: 600; }
 .sidebar a:hover { background: rgba(255, 255, 255, 0.08); text-decoration: none; }
 .main { flex: 1; padding: 28px 32px; max-width: 1200px; }

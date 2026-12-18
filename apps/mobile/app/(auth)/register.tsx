@@ -58,7 +58,7 @@ export default function Register() {
   })
 
   return (
-    <Screen>
+    <Screen background="auth">
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ paddingVertical: spacing.xl }} showsVerticalScrollIndicator={false}>
           <Text style={{ color: t.text, fontFamily: typography.fontFamily.extraBold, fontSize: typography.size.xxxl, marginBottom: spacing.xs }}>

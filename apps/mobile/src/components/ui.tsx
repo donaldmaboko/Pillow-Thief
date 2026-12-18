@@ -1,6 +1,7 @@
 import React from 'react'
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   Text,
   TextInput,
@@ -10,8 +11,107 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { radius, shadows, spacing, typography, useTheme } from '../theme'
+
+// ---------------------------------------------------------------------------
+// Screen backgrounds — brand atmosphere behind screen content:
+//   'auth'  cream→blush diagonal wash + pillow watermark + stitched seams
+//   'wash'  soft rose glow behind the home header
+// ---------------------------------------------------------------------------
+const pillowBlush = require('../../assets/mark.png') as number
+const pillowCream = require('../../assets/mark-cream.png') as number
+
+export function AppBackground({ variant }: { variant: 'auth' | 'wash' }) {
+  const t = useTheme()
+
+  if (variant === 'wash') {
+    const glow = t.dark ? 0.3 : 0.24
+    return (
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 300 }}
+      >
+        <LinearGradient
+          colors={[
+            `rgba(233, 107, 150, ${glow})`,
+            `rgba(233, 107, 150, ${glow * 0.4})`,
+            'rgba(233, 107, 150, 0)',
+          ]}
+          locations={[0, 0.55, 1]}
+          style={{ flex: 1 }}
+        />
+      </View>
+    )
+  }
+
+  const seam = t.dark ? 'rgba(247, 237, 230, 0.22)' : 'rgba(233, 107, 150, 0.35)'
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}
+    >
+      <LinearGradient
+        colors={t.dark ? ['#171212', '#241619', '#31202A'] : ['#FFF1E8', '#FDEFF5', '#F9DCEA']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.85, y: 1 }}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      />
+      <Image
+        source={t.dark ? pillowCream : pillowBlush}
+        style={{
+          position: 'absolute',
+          top: 36,
+          right: -72,
+          width: 340,
+          height: 340,
+          opacity: t.dark ? 0.1 : 0.13,
+          transform: [{ rotate: '-14deg' }],
+        }}
+      />
+      <Image
+        source={t.dark ? pillowCream : pillowBlush}
+        style={{
+          position: 'absolute',
+          bottom: 48,
+          left: -56,
+          width: 200,
+          height: 200,
+          opacity: t.dark ? 0.07 : 0.09,
+          transform: [{ rotate: '10deg' }],
+        }}
+      />
+      {/* stitched seams down both edges — a pillowcase edge */}
+      <View
+        style={{
+          position: 'absolute',
+          top: 12,
+          bottom: 12,
+          left: 14,
+          width: 1,
+          borderLeftWidth: 1.5,
+          borderStyle: 'dashed',
+          borderColor: seam,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: 12,
+          bottom: 12,
+          right: 14,
+          width: 1,
+          borderLeftWidth: 1.5,
+          borderStyle: 'dashed',
+          borderColor: seam,
+        }}
+      />
+    </View>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Buttons
@@ -82,10 +182,21 @@ export function Button({
 // ---------------------------------------------------------------------------
 // Screen container
 // ---------------------------------------------------------------------------
-export function Screen({ children, style, padded = true }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; padded?: boolean }) {
+export function Screen({
+  children,
+  style,
+  padded = true,
+  background,
+}: {
+  children: React.ReactNode
+  style?: StyleProp<ViewStyle>
+  padded?: boolean
+  background?: 'auth' | 'wash'
+}) {
   const t = useTheme()
   return (
     <View style={[{ flex: 1, backgroundColor: t.bg }, style]}>
+      {background ? <AppBackground variant={background} /> : null}
       <View style={{ flex: 1, paddingHorizontal: padded ? spacing.lg : 0 }}>{children}</View>
     </View>
   )
