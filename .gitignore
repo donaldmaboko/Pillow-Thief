@@ -33,3 +33,6 @@ coverage/
 
 # Supabase local dev
 supabase/.temp/
+
+# Generated single-file Edge Function bundles (scripts/inline_functions.mjs)
+supabase/functions/.deploy/

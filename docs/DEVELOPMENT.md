@@ -7,7 +7,7 @@
 │  Mobile (Expo/RN)    │        │  Admin (Next.js 16)   │
 │  iOS + Android       │        │  responsive web       │
 └─────────┬────────────┘        └───────────┬───────────┘
-          │ anon key + user JWT             │ user JWT (admin) / service role (server)
+          │ anon key + user JWT             │ anon key + user JWT (admin)
           ▼                                 ▼
 ┌──────────────────────────────────────────────────────────┐
 │                       Supabase                           │
@@ -46,7 +46,8 @@ Three principles drive every decision:
 | `apps/mobile/src/theme` | Design tokens + light/dark themes |
 | `apps/mobile/src/components` | Reusable UI kit |
 | `apps/mobile/src/lib/queries.ts` | All TanStack Query data access |
-| `apps/admin/src/app/(dashboard)` | Admin screens + server actions |
+| `apps/admin/src/app/(dashboard)` | Admin screens (browser-side data access, RLS `is_admin()`) |
+| `apps/admin/src/lib/admin-actions.ts` | Admin mutations: Edge Function calls + RLS-gated updates |
 
 ## 3. Conventions
 
@@ -61,7 +62,9 @@ Three principles drive every decision:
   `canTransition()` in the shared package *and* `assert_booking_transition()`
   in Postgres. Add new transitions in both places with a test.
 - **Components** are presentational. Data access lives in `src/lib/queries.ts`
-  (mobile) or server actions (admin). Screens compose both.
+  (mobile) or `src/lib/admin-actions.ts` (admin — runs in the browser with the
+  signed-in admin's JWT; RLS `is_admin()` policies and Edge Functions are the
+  authority). Screens compose both.
 - **Errors** use `PillowError`/`ApiError` codes so the UI can show actionable
   messages ("That time was just taken") rather than raw text.
 - **Naming**: `snake_case` in SQL, `camelCase` in TS, `kebab-case` file names

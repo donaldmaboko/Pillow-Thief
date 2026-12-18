@@ -82,7 +82,7 @@ npx expo prebuild --clean && npx expo run:ios    # or: run:android
 
 # 3. Admin
 cd apps/admin && npm install
-cp .env.example .env.local                  # add Supabase URL + anon key + service role key
+cp .env.example .env.local                  # add Supabase URL + anon key
 npm run dev                                 # http://localhost:3100
 ```
 

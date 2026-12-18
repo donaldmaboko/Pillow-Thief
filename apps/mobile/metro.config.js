@@ -16,4 +16,20 @@ config.resolver.nodeModulesPaths = [
 // The shared package ships TypeScript sources; Metro handles them directly.
 config.resolver.sourceExts = [...config.resolver.sourceExts, 'ts', 'tsx']
 
+// Web build: alias native-only modules to the stand-ins in web-stubs/.
+// iOS/Android resolution is untouched (platform !== 'web' delegates straight
+// to Metro's default resolver via context.resolveRequest).
+const stubsDir = path.resolve(projectRoot, 'web-stubs')
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (platform === 'web') {
+    if (moduleName === 'react-native-maps') {
+      return { type: 'sourceFile', filePath: path.join(stubsDir, 'react-native-maps.tsx') }
+    }
+    if (moduleName === 'expo-haptics') {
+      return { type: 'sourceFile', filePath: path.join(stubsDir, 'expo-haptics.ts') }
+    }
+  }
+  return context.resolveRequest(context, moduleName, platform)
+}
+
 module.exports = config
