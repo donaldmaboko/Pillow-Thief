@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from 'react-native'
 import { Link, useRouter } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
-import { Button, Card, CardSkeleton, EmptyState, ErrorState, SectionHeader, StatusPill } from '../../../src/components/ui'
+import { Button, Card, CardSkeleton, EmptyState, ErrorState, SectionHeader, StatusPill, AppBackground } from '../../../src/components/ui'
 import { ProviderCard } from '../../../src/components/ProviderCard'
 import { spacing, typography, useTheme } from '../../../src/theme'
 import { useDiscovery, useMyBookings } from '../../../src/lib/queries'
@@ -21,6 +21,7 @@ export default function Home() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['top']}>
+      <AppBackground variant="wash" />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxxl }} showsVerticalScrollIndicator={false}>
         {/* Brand header */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.lg }}>

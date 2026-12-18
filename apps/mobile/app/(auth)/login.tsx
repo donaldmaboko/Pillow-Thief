@@ -33,7 +33,7 @@ export default function Login() {
   })
 
   return (
-    <Screen>
+    <Screen background="auth">
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <Text style={{ color: t.text, fontFamily: typography.fontFamily.extraBold, fontSize: typography.size.xxxl, marginBottom: spacing.xs }}>

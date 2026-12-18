@@ -1,16 +1,17 @@
 import React from 'react'
-import { Text, View } from 'react-native'
+import { Image, Text, View } from 'react-native'
 import { Link, useRouter } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Ionicons } from '@expo/vector-icons'
 import { Button, SafetyAlert, Screen } from '../../src/components/ui'
-import { colors, spacing, typography, useTheme } from '../../src/theme'
+import { shadows, spacing, typography, useTheme } from '../../src/theme'
+
+const pillowCream = require('../../assets/mark-cream.png') as number
 
 export default function Welcome() {
   const t = useTheme()
   const router = useRouter()
   return (
-    <Screen>
+    <Screen background="auth">
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
           <View
@@ -22,9 +23,10 @@ export default function Welcome() {
               backgroundColor: t.primary,
               alignItems: 'center',
               justifyContent: 'center',
+              ...shadows.card,
             }}
           >
-            <Ionicons name="moon" size={44} color={t.textOnPrimary} />
+            <Image source={pillowCream} style={{ width: 62, height: 62 }} resizeMode="contain" />
           </View>
           <Text
             style={{
