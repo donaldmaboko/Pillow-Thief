@@ -19,6 +19,7 @@ harder than expected.
 | R13 | 2026-10-17 | done | Found by the role harness, not by the app: `donaldmaboko@gmail.com` had **no `profiles` row**, so its role was NULL and every profile join dropped it. The account predates the `on_auth_user_created` trigger. Backfilled, and `handle_new_user()` now clamps `display_name` to the 2–40 char constraint so a short local part can no longer abort a signup. |
 | R07 | 2026-10-17 | done | Admin console lives at `app/admin/*` (a real path segment), **not** `app/(admin)`. Expo Router strips `(group)` from URLs, so `app/(admin)/index.tsx` would have collided with `app/index.tsx` on `/` and `app/(admin)/settings.tsx` with `app/settings.tsx` on `/settings`. |
 | G02 | 2026-10-17 | missing | Location fuzzing. The deck currently returns a *rounded* km figure and no coordinates, which is already better than raw, but exact provider coordinates are still behind the owner/admin policy on `provider_profiles`. Phase 5 hardens this properly. |
+| A07 | 2026-12-18 | done | Admin dashboard moved to browser-side data access: every screen now reads and writes with the signed-in admin's JWT through RLS `is_admin()` policies (and the deployed `admin-verification` / `payouts-run` Edge Functions). Server actions, `middleware.ts`, `supabase-server.ts` and the service-role key were removed from `apps/admin` — the dashboard needs only the Supabase URL + anon key, and the same build runs anywhere the browser can reach Supabase. |
 
 ## Deliberately not built yet
 

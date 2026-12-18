@@ -37,7 +37,7 @@ const hasAndroidKey = Boolean(Constants.expoConfig?.extra?.googleMapsAndroidKeyP
 const hasIosKey = Boolean(Constants.expoConfig?.extra?.googleMapsIosKeyPresent)
 
 /** Why the native map is not being mounted. `null` means it will render. */
-export type MapsBlockedReason = 'expo-go' | 'no-key' | null
+export type MapsBlockedReason = 'expo-go' | 'no-key' | 'web' | null
 
 export interface MapsAvailability {
   /** True when `<MapView>` can be expected to paint real tiles. */
@@ -49,6 +49,12 @@ export interface MapsAvailability {
 }
 
 export function getMapsAvailability(): MapsAvailability {
+  if (Platform.OS === 'web') {
+    // The web build runs in a browser where react-native-maps has no
+    // implementation; the map screen falls back to the provider list.
+    return { nativeTiles: false, provider: 'google', reason: 'web' }
+  }
+
   if (Platform.OS === 'ios') {
     // Default provider is Apple Maps (MapKit): no key, works in Expo Go.
     return {
@@ -72,6 +78,12 @@ export function getMapsAvailability(): MapsAvailability {
 
 /** Copy for the notice shown when the native map cannot be mounted. */
 export function mapsBlockedNotice(availability: MapsAvailability): { title: string; body: string } {
+  if (availability.reason === 'web') {
+    return {
+      title: 'Live map needs the mobile app',
+      body: 'Interactive map tiles are not available in the web build. Showing the provider list instead — every provider here is real and verified. Open Pillow Thief in Expo Go or a development build for the map.',
+    }
+  }
   if (availability.reason === 'expo-go') {
     return {
       title: 'Live map needs a development build',

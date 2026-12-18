@@ -146,7 +146,7 @@ npx tsc --noEmit
 ```bash
 cd apps/admin
 npm install
-cp .env.example .env.local      # then edit with the same Supabase values + service role key
+cp .env.example .env.local      # then edit with the same Supabase URL + anon key
 npm run dev                     # http://localhost:3100
 ```
 
@@ -177,8 +177,8 @@ simulated payments as sandbox.
 | `EXPO_PUBLIC_SUPABASE_URL` | mobile | Supabase API endpoint |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | mobile | anon key (RLS-protected; safe in the client) |
 | `EXPO_PUBLIC_SANDBOX_MODE` | mobile | Shows the "payments are simulated" banner |
-| `NEXT_PUBLIC_SUPABASE_URL`/`ANON_KEY` | admin | Same project, dashboard auth |
-| `SUPABASE_SERVICE_ROLE_KEY` | admin server, Edge Functions | Privileged operations — **never** ship to a client |
+| `NEXT_PUBLIC_SUPABASE_URL`/`ANON_KEY` | admin | Same project; dashboard auth + all data access (RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Edge Functions only (platform-injected) | Privileged operations — the dashboard never uses it, and it must **never** ship to a client |
 | `SANDBOX_WEBHOOK_SECRET` | Edge Functions | HMAC secret for simulated gateway webhooks |
 | `PAYMENT_PROVIDER` | Edge Functions | `sandbox` today; adapter name once a live gateway is wired |
 | `GOOGLE_MAPS_SERVER_KEY` | Edge Functions | Routes/Places/Geocoding server calls |
