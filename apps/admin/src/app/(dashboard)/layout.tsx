@@ -1,38 +1,10 @@
-import Link from 'next/link'
-import { redirect } from 'next/navigation'
-import { requireAdmin } from '@/lib/supabase-server'
-import { LogoutButton } from './logout-button'
+import { AdminGate } from './admin-gate'
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, admin } = await requireAdmin()
-  if (!user) redirect('/login')
-  if (!admin) {
-    return (
-      <div style={{ padding: 48, textAlign: 'center' }}>
-        <h1>Access denied</h1>
-        <p className="muted">This account does not have administrator privileges.</p>
-        <LogoutButton />
-      </div>
-    )
-  }
-
-  return (
-    <div className="layout">
-      <aside className="sidebar">
-        <div className="brand">Pillow Thief</div>
-        <Link href="/overview">Overview</Link>
-        <Link href="/providers">Providers & verification</Link>
-        <Link href="/bookings">Bookings</Link>
-        <Link href="/payments">Payments & payouts</Link>
-        <Link href="/moderation">Moderation & safety</Link>
-        <Link href="/settings">Platform settings</Link>
-        <div className="spacer" style={{ flex: 1 }} />
-        <div className="muted small" style={{ padding: '0 12px 8px', color: 'var(--beige)' }}>
-          Signed in as admin
-        </div>
-        <LogoutButton sidebar />
-      </aside>
-      <main className="main">{children}</main>
-    </div>
-  )
+/**
+ * Dashboard shell. Authentication/authorization is checked in the browser by
+ * AdminGate (session + role via RLS-visible profile read); the database is
+ * the authoritative gate for every query and mutation that follows.
+ */
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return <AdminGate>{children}</AdminGate>
 }

@@ -1,16 +1,25 @@
-'use server'
-
-import { revalidatePath } from 'next/cache'
-import { supabaseAdmin, supabaseServer } from '@/lib/supabase-server'
+'use client'
 
 /**
- * Admin server actions. Authorization is enforced twice:
- *  1. requireAdmin() at the page level,
- *  2. inside the Edge Function (JWT must belong to a role=admin profile).
+ * Client-side admin operations.
+ *
+ * Every call runs in the browser with the signed-in administrator's JWT.
+ * Authorization is enforced by the database (RLS `is_admin()` policies) and
+ * by the Edge Functions (which re-check the role server-side) — the same
+ * pattern the mobile admin console uses. The service-role key is never used
+ * by this app, so it never needs to live in the dashboard's environment.
+ *
+ * These functions replace the former server actions: they keep the same
+ * FormData signatures, but pages must refresh their own state after a call
+ * (there is no `revalidatePath` on the client).
  */
 
+import { supabaseBrowser } from './supabase-client'
+
+type FunctionErrorBody = { error?: { message?: string } }
+
 async function callFunction(fn: string, body: object) {
-  const sb = await supabaseServer()
+  const sb = supabaseBrowser()
   const { data } = await sb.auth.getSession()
   const token = data.session?.access_token
   if (!token) throw new Error('Session expired — sign in again.')
@@ -23,7 +32,7 @@ async function callFunction(fn: string, body: object) {
     },
     body: JSON.stringify(body),
   })
-  const json = await res.json().catch(() => ({}))
+  const json = (await res.json().catch(() => ({}))) as FunctionErrorBody
   if (!res.ok) throw new Error(json?.error?.message ?? `Action failed (${res.status})`)
   return json
 }
@@ -37,8 +46,6 @@ export async function decideApplication(formData: FormData) {
     application_id: applicationId,
     note: note || undefined,
   })
-  revalidatePath('/providers')
-  revalidatePath('/overview')
 }
 
 export async function setProviderStatus(formData: FormData) {
@@ -48,11 +55,10 @@ export async function setProviderStatus(formData: FormData) {
     action: action as 'suspend' | 'reinstate',
     provider_id: providerId,
   })
-  revalidatePath('/providers')
 }
 
 export async function updatePlatformSettings(formData: FormData) {
-  const sb = supabaseAdmin()
+  const sb = supabaseBrowser()
   const commissionBps = Number(formData.get('commission_bps'))
   const bookingFeeMinor = Number(formData.get('booking_fee_minor'))
   const taxRateBps = Number(formData.get('tax_rate_bps'))
@@ -69,12 +75,10 @@ export async function updatePlatformSettings(formData: FormData) {
     })
     .eq('id', true)
   if (error) throw new Error(error.message)
-  revalidatePath('/settings')
-  revalidatePath('/overview')
 }
 
 export async function updateReportStatus(formData: FormData) {
-  const sb = supabaseAdmin()
+  const sb = supabaseBrowser()
   const reportId = String(formData.get('report_id'))
   const status = String(formData.get('status'))
   const note = String(formData.get('note') ?? '')
@@ -87,11 +91,10 @@ export async function updateReportStatus(formData: FormData) {
     })
     .eq('id', reportId)
   if (error) throw new Error(error.message)
-  revalidatePath('/moderation')
 }
 
 export async function resolveDispute(formData: FormData) {
-  const sb = supabaseAdmin()
+  const sb = supabaseBrowser()
   const disputeId = String(formData.get('dispute_id'))
   const note = String(formData.get('note') ?? '')
   const { error } = await sb
@@ -99,13 +102,10 @@ export async function resolveDispute(formData: FormData) {
     .update({ status: 'resolved', resolution_note: note || null, resolved_at: new Date().toISOString() })
     .eq('id', disputeId)
   if (error) throw new Error(error.message)
-  revalidatePath('/moderation')
 }
 
 export async function runPayouts(formData: FormData) {
   const periodStart = String(formData.get('period_start'))
   const periodEnd = String(formData.get('period_end'))
-  const result = await callFunction('payouts-run', { period_start: periodStart, period_end: periodEnd })
-  revalidatePath('/payments')
-  return result
+  return callFunction('payouts-run', { period_start: periodStart, period_end: periodEnd })
 }
